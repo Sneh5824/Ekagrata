@@ -568,3 +568,18 @@ shadow only: Empties at raw landmark positions; no `rig.json`, no joint rotation
 - RESOLVED 2026-09-30: keep the message field `source`; documented in SPEC M5-preview and M5.
 - 2026-09-30: camera placement for the side-by-side view (`matched_camera` distance/height/FOV) and the camera
   tilt are unmeasured; values in the configs are placeholders until you measure them.
+
+
+### Repository status documentation refresh — 2026-12-22
+- Scope: documentation-only correction; no milestone implementation or acceptance status was changed.
+- Files changed:
+  - `README.md`: replaced the stale M0-only status with the repository's documented M0/M1 completion, M2 implementation with user-side acceptance pending, and M5-preview build with visual acceptance pending. Updated the capability matrix and milestone table to distinguish implemented components from planned IMU/fusion work.
+  - `docs/PROGRESS.md`: this entry records the documentation refresh.
+- Evidence used: repository tree contains the M1 recorder/session modules, M2 landmark/kinematics/filter/derivative modules and tests, and the M5-preview Blender add-on, UDP transport and launcher. Existing milestone reports continue to record the outstanding [USER] acceptance steps.
+- Tests: no local test execution was performed for this documentation-only change. The GitHub Actions CI run on this branch must be checked before treating the change as verified.
+- Ruff: not run locally; no Python source changed.
+- Known limitations: M2 still requires the user-side standing full-body `scripts/check_axes.py` run and swing recordings with framing indicators green. M5-preview still requires measured camera geometry and user visual acceptance. Wearable IMU acquisition, synchronisation and fusion remain future milestones.
+- Suggested commit message:
+  ```
+  docs: align README with implemented milestones
+  ```
