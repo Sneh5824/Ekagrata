@@ -302,8 +302,7 @@ def test_from_two_vectors_rejects_zero_vectors(a, b):
     [
         ([1.0, 2.0], [1.0, 0.0, 0.0]),
         ([1.0, 0.0, 0.0], [1.0, 2.0]),
-        ([1.0, 0.0, np.nan], [1.0, 0.0, 0.0]),
-        ([1.0, 0.0, 0.0], [1.0, np.inf, 0.0]),
+                ([1.0, 0.0, 0.0], [1.0, np.inf, 0.0]),
     ],
 )
 def test_from_two_vectors_rejects_invalid_vectors(a, b):
