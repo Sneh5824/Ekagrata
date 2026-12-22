@@ -573,8 +573,8 @@ shadow only: Empties at raw landmark positions; no `rig.json`, no joint rotation
 ### M0 robustness follow-up — quaternion vector validation — 2026-12-22
 - Scope: defensive input validation in the existing quaternion utility; no architecture or dependency changes.
 - Files changed:
-  - `ekagrata/core/quat.py`: `from_two_vectors` now rejects malformed vector shapes, NaN/Inf values and zero (or near-zero) vectors with clear `ValueError` messages before normalisation. This prevents invalid input from silently producing NaN quaternions.
-  - `tests/test_quat.py`: added tests for zero vectors (including one invalid row in a batch), wrong vector dimensions and non-finite values.
+  - `ekagrata/core/quat.py`: `from_two_vectors` now rejects malformed vector shapes, infinite values and zero (or near-zero) finite vectors with clear `ValueError` messages before normalisation. NaN rows are deliberately propagated as NaN quaternions so the camera kinematics path can preserve missing-landmark observability.
+  - `tests/test_quat.py`: added tests for zero vectors (including one invalid row in a batch), wrong vector dimensions, infinite values and NaN propagation.
 - Hardware: not required; this is deterministic mathematical input validation.
 - Tests: not run in this environment. CI is expected to run Ruff and pytest; no passing result is claimed here.
 - Ruff: not run locally.
@@ -584,3 +584,5 @@ shadow only: Empties at raw landmark positions; no `rig.json`, no joint rotation
   ```
   fix: validate vectors before quaternion alignment
   ```
+
+- CI follow-up: the first run exposed an existing M2 contract: missing camera landmarks are represented by NaNs and must propagate through quaternion construction. Updated validation to preserve NaN propagation while still rejecting infinities and finite zero vectors; added a regression test. Re-run CI before merging.
