@@ -568,3 +568,16 @@ shadow only: Empties at raw landmark positions; no `rig.json`, no joint rotation
 - RESOLVED 2026-09-30: keep the message field `source`; documented in SPEC M5-preview and M5.
 - 2026-09-30: camera placement for the side-by-side view (`matched_camera` distance/height/FOV) and the camera
   tilt are unmeasured; values in the configs are placeholders until you measure them.
+
+
+### M2 synthetic pipeline regression — 2026-12-22
+- Scope: add an end-to-end deterministic synthetic test for the existing camera kinematics and derivative path; no production algorithm or dependency changes.
+- Files changed:
+  - `tests/test_angles.py`: generate a time-varying shoulder elevation with known sinusoidal ground truth, construct matching synthetic 3D landmarks, recover camera-based shoulder elevation, and calculate angular velocity with the existing Savitzky–Golay derivative.
+- Evidence target: recovered angle is compared with the known input trajectory; angular velocity is compared with its analytical derivative away from the filter edge region.
+- Tests and Ruff: not run locally; CI result pending. No hardware acceptance is claimed.
+- Known limitations: synthetic skeletons validate mathematical consistency, not MediaPipe landmark accuracy, camera gravity alignment, or performance on real smash recordings. The M2 [USER] acceptance test of 10 recorded swings remains outstanding.
+- Suggested commit message:
+  ```
+  test: validate synthetic camera-to-velocity M2 pipeline
+  ```
