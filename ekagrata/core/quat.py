@@ -109,9 +109,11 @@ def from_two_vectors(a, b) -> np.ndarray:
     for name, vector in (("a", a), ("b", b)):
         if vector.ndim == 0 or vector.shape[-1] != 3:
             raise ValueError(f"vector {name} must have shape (..., 3), got {vector.shape}")
-        if not np.all(np.isfinite(vector)):
-            raise ValueError(f"vector {name} must contain only finite values")
-        if np.any(np.linalg.norm(vector, axis=-1) < _EPS):
+        if np.any(np.isinf(vector)):
+            raise ValueError(f"vector {name} must not contain infinite values")
+        finite_rows = np.all(np.isfinite(vector), axis=-1)
+        norms = np.linalg.norm(vector, axis=-1)
+        if np.any(finite_rows & (norms < _EPS)):
             raise ValueError(f"vector {name} must be non-zero")
     a, b = np.broadcast_arrays(a, b)
     a = a / np.linalg.norm(a, axis=-1, keepdims=True)
