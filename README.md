@@ -83,6 +83,8 @@ Generated files are placed in `examples/sample_session/` and `docs/synthetic_joi
 simulated for demonstration and testing only; it is not a real athlete recording and is not a full recorder
 session accepted by `scripts/compute_joints.py`.
 
+![Synthetic joint-angle output](docs/synthetic_joint_angles.svg)
+
 ## Layout
 ```
 ekagrata/core/       quat.py, timebase.py, types.py, config.py
