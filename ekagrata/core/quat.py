@@ -106,9 +106,16 @@ def from_two_vectors(a, b) -> np.ndarray:
     a 180 deg rotation about an arbitrary axis perpendicular to a is returned."""
     a = np.asarray(a, dtype=np.float64)
     b = np.asarray(b, dtype=np.float64)
+    for name, vector in (("a", a), ("b", b)):
+        if vector.ndim == 0 or vector.shape[-1] != 3:
+            raise ValueError(f"vector {name} must have shape (..., 3), got {vector.shape}")
+        if not np.all(np.isfinite(vector)):
+            raise ValueError(f"vector {name} must contain only finite values")
+        if np.any(np.linalg.norm(vector, axis=-1) < _EPS):
+            raise ValueError(f"vector {name} must be non-zero")
+    a, b = np.broadcast_arrays(a, b)
     a = a / np.linalg.norm(a, axis=-1, keepdims=True)
     b = b / np.linalg.norm(b, axis=-1, keepdims=True)
-    a, b = np.broadcast_arrays(a, b)
     w = 1.0 + np.sum(a * b, axis=-1, keepdims=True)
     v = np.cross(a, b)
     anti = (w < 1e-9)[..., 0]
