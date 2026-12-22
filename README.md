@@ -33,6 +33,7 @@ uv run python scripts/check_env.py --seconds 5
 ```powershell
 uv run python scripts/camera_probe.py --camera 0   # measured fps, brightness, duplicates per setting
 ```
+
 Tests backend × resolution × codec × exposure and suggests the fastest usable setting for `configs/camera.yaml`.
 Re-run it when the lighting changes. It re-enables auto-exposure when it finishes.
 
@@ -55,17 +56,48 @@ uv run python scripts/compute_joints.py --session data\sessions\<folder>   # -> 
 Stand far enough from the camera that **shoulders, hips and the right arm** are visible: shoulder angles need
 the hips. Filter and derivative parameters are in `configs/joints.yaml`.
 
+## Reusable components
+
+The following modules are useful independently of the badminton application:
+
+- `ekagrata/core/quat.py`: vectorised quaternion normalisation, composition, frame-relative rotations,
+  matrix/rotation-vector conversion, SLERP and swing–twist decomposition. Quaternions use `[w, x, y, z]`.
+- `ekagrata/core/timebase.py`: monotonic host timestamps, uint32 timer-counter unwrapping (useful for
+  ESP32 `micros()` counters), and nanosecond-to-second conversion.
+- `ekagrata/kinematics/angles.py`: segment-frame construction and joint-angle calculations from camera
+  landmarks or segment quaternions. The camera path explicitly marks unobservable degrees of freedom.
+
+These utilities can support other multi-sensor motion-capture systems. They do not, by themselves, implement
+camera/IMU clock synchronisation or sensor fusion; those require calibrated input and additional pipeline work.
+
+## Synthetic demo
+
+A deterministic, two-second synthetic example can be generated without a camera, wearable hardware or model
+download. It writes example IMU quaternions, a small set of illustrative landmark coordinates, and an output plot:
+
+```powershell
+uv run python examples/synthetic_demo.py
+```
+
+Generated files are placed in `examples/sample_session/` and `docs/synthetic_joint_angles.svg`. The data is
+simulated for demonstration and testing only; it is not a real athlete recording and is not a full recorder
+session accepted by `scripts/compute_joints.py`.
+
 ## Layout
 ```
-ekagrata/core/     quat.py (only place for quaternion/SciPy conversion), timebase.py, types.py, config.py
-ekagrata/io/       camera.py (capture thread), session.py (session folder write/read)
-ekagrata/sources/  pose.py (LiveCameraSource, VideoFileSource)
-ekagrata/vision/   pose_landmarker.py (MediaPipe Tasks API, VIDEO mode), landmark_map.py (MediaPipe -> world)
-ekagrata/kinematics/ angles.py (segment frames, joint angles; camera and quaternion inputs)
-ekagrata/analysis/ filters.py, derivatives.py
-configs/ scripts/ tests/ docs/
-data/sessions/     raw recordings (gitignored, append-only)
-models/            model files (gitignored)
+ekagrata/core/       quat.py, timebase.py, types.py, config.py
+ekagrata/io/         camera.py, session.py
+ekagrata/sources/    pose.py
+ekagrata/vision/     pose_landmarker.py, landmark_map.py
+ekagrata/kinematics/ angles.py
+ekagrata/analysis/   filters.py, derivatives.py
+configs/ scripts/ tests/ docs/ examples/
+data/sessions/       raw recordings (gitignored, append-only)
+models/              model files (gitignored)
 ```
 
 See [docs/conventions.md](docs/conventions.md) for units, quaternion, frame and time conventions.
+
+## License
+
+EKAGRATA is licensed under the [MIT License](LICENSE).
