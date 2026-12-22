@@ -15,10 +15,12 @@ study upper-limb motion, estimate joint kinematics and build a virtual represent
 
 </div>
 
-> **Project status: M0 — Foundation.** The repository currently contains core mathematical utilities,
-> timebase primitives, shared types, environment/camera tools and a synthetic example. The complete
-> camera + IMU capture, fusion and digital-twin pipeline is planned work; the architecture below describes
-> the target system, not a claim that all components are implemented.
+> **Project status: M2 — Joint kinematics and signal processing implemented; real-data acceptance pending.**
+> M0 foundation and M1 camera + MediaPipe recording are implemented. M2 includes landmark mapping, joint-angle
+> calculations, filtering and derivatives; its final acceptance still requires user-side camera/framing checks
+> and swing recordings. An out-of-order M5-preview Blender live-shadow path is also implemented, but its camera
+> geometry and visual acceptance remain open. Wearable IMU acquisition, camera–IMU synchronisation/fusion and
+> the complete athlete digital twin are not yet complete.
 
 ---
 
@@ -26,9 +28,12 @@ study upper-limb motion, estimate joint kinematics and build a virtual represent
 
 | Area | Current / planned approach |
 |---|---|
-| Camera pose | MediaPipe Pose Landmarker |
-| Wearable sensing | 3 × BNO055 with ESP32 (planned integration) |
-| Sensor transport | ESP-NOW to USB receiver (planned) |
+| Camera pose | MediaPipe Pose Landmarker (implemented) |
+| Camera acquisition | Live/video capture and session recording (implemented) |
+| Kinematics | Landmark mapping, joint angles and signal processing (implemented; M2 acceptance pending) |
+| Live visualisation | Blender UDP motion-shadow preview (built; visual acceptance pending) |
+| Wearable sensing | 3 × BNO055 with ESP32 (planned) |
+| Sensor transport and fusion | ESP-NOW, time alignment and fusion (planned) |
 | Core language | Python 3.12 |
 | Numerical stack | NumPy, SciPy, pandas |
 | Data format | CSV + Parquet |
@@ -37,8 +42,9 @@ study upper-limb motion, estimate joint kinematics and build a virtual represent
 
 ## Target architecture
 
-The diagram shows the intended data path. Solid implementation status is tracked in the milestone notes below;
-the complete multi-sensor pipeline is not yet available in M0.
+The diagram shows the target end-to-end data path. Camera capture, MediaPipe pose estimation, joint kinematics
+and a Blender preview path already exist in the repository. Wearable IMU acquisition, cross-sensor synchronisation,
+fusion and the complete digital-twin pipeline remain planned work. See the milestone status below.
 
 ```mermaid
 flowchart TB
@@ -162,10 +168,12 @@ for `configs/camera.yaml`. Re-run when lighting conditions change.
 
 | Milestone | Scope | Status |
 |---|---|---|
-| M0 | Project foundation: quaternion math, timebase, shared types and environment checks | **Current** |
-| M1 | Camera/IMU session recording and timestamped acquisition | Planned / in progress |
-| M2 | Camera-based joint-angle computation and plots | Planned / in progress |
-| Later | Sensor fusion, athlete digital twin and motion analysis | Planned |
+| M0 | Project foundation: quaternion math, timebase, shared types and environment checks | **Done** |
+| M1 | Camera capture, MediaPipe recording and session files | **Done** (phone-video acceptance waived) |
+| M2 | Landmark mapping, joint angles, filtering and derivatives | **Implemented; user-side acceptance pending** |
+| M5-preview | Blender live-shadow preview and side-by-side view | **Built; camera geometry/visual acceptance pending** |
+| M3–M5 | Segmentation, kinematic model and full Blender twin | Planned / not yet accepted |
+| M6–M14 | IMU protocol/fusion, simulation, optimisation, ROS 2, firmware, ML and experiments | Planned |
 
 Milestone labels describe project scope, not a claim that every listed capability is complete. Update this table
 as features are implemented and verified.
