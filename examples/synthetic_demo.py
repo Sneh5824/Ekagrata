@@ -64,7 +64,7 @@ def main() -> None:
     # A deliberately small landmark subset for inspection/visualisation, not the full
     # 33-landmark recorder schema consumed by compute_joints.py.
     landmark_rows = []
-    for i, ts in enumerate(t):
+    for ts in t:
         bend = 0.35 + 0.45 * (0.5 - 0.5 * np.cos(np.pi * ts))
         elbow = np.array([0.20 + 0.30 * np.sin(bend), 1.45 - 0.30 * np.cos(bend), 0.03])
         wrist = elbow + np.array([0.22 + 0.08 * np.sin(np.pi * ts), -0.28, 0.02])
