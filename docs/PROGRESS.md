@@ -568,3 +568,18 @@ shadow only: Empties at raw landmark positions; no `rig.json`, no joint rotation
 - RESOLVED 2026-09-30: keep the message field `source`; documented in SPEC M5-preview and M5.
 - 2026-09-30: camera placement for the side-by-side view (`matched_camera` distance/height/FOV) and the camera
   tilt are unmeasured; values in the configs are placeholders until you measure them.
+
+
+### M2 robustness follow-up — exact final resampling sample — 2026-12-22
+- Scope: fix an endpoint validity bug in uniform resampling; no new dependencies or hardware required.
+- Files changed:
+  - `ekagrata/analysis/derivatives.py`: distinguish exact left and right sample hits. A grid point equal to the final input timestamp now uses that sample directly, rather than being treated as interpolation that also requires the previous sample to be finite and within the maximum gap.
+  - `tests/test_derivatives.py`: add a regression test where the final timestamp is exactly on the uniform grid, the previous sample is NaN, and the preceding interval exceeds `max_gap_s`. The final sample must remain valid while interior points remain NaN.
+- Tests: not run locally; no test pass is claimed. GitHub Actions is expected to run Ruff and pytest.
+- Ruff: not run locally.
+- Hardware: not required; deterministic synthetic timestamps and values.
+- Known limitations: no local runtime verification in this environment. Review CI before merging.
+- Suggested commit message:
+  ```
+  fix: preserve exact final samples during resampling
+  ```
