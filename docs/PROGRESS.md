@@ -568,3 +568,21 @@ shadow only: Empties at raw landmark positions; no `rig.json`, no joint rotation
 - RESOLVED 2026-09-30: keep the message field `source`; documented in SPEC M5-preview and M5.
 - 2026-09-30: camera placement for the side-by-side view (`matched_camera` distance/height/FOV) and the camera
   tilt are unmeasured; values in the configs are placeholders until you measure them.
+
+
+### M0 robustness follow-up — quaternion vector validation — 2026-12-22
+- Scope: defensive input validation in the existing quaternion utility; no architecture or dependency changes.
+- Files changed:
+  - `ekagrata/core/quat.py`: `from_two_vectors` now rejects malformed vector shapes, infinite values and zero (or near-zero) finite vectors with clear `ValueError` messages before normalisation. NaN rows are deliberately propagated as NaN quaternions so the camera kinematics path can preserve missing-landmark observability.
+  - `tests/test_quat.py`: added tests for zero vectors (including one invalid row in a batch), wrong vector dimensions, infinite values and NaN propagation.
+- Hardware: not required; this is deterministic mathematical input validation.
+- Tests: not run in this environment. CI is expected to run Ruff and pytest; no passing result is claimed here.
+- Ruff: not run locally.
+- Acceptance: review the new tests and confirm the CI workflow passes. Existing valid parallel, antiparallel and random-vector tests remain in place.
+- Known limitations: no runtime validation has been performed locally; behaviour is covered by the added test cases once CI executes them.
+- Suggested commit message:
+  ```
+  fix: validate vectors before quaternion alignment
+  ```
+
+- CI follow-up: the first run exposed an existing M2 contract: missing camera landmarks are represented by NaNs and must propagate through quaternion construction. Updated validation to preserve NaN propagation while still rejecting infinities and finite zero vectors; added a regression test. A stale parameterized test still expected NaN rejection, so that case was removed from the invalid-input set (NaN propagation is covered by its dedicated test). Re-run CI before merging.
