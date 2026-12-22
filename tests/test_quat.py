@@ -283,6 +283,34 @@ def test_from_two_vectors(rng):
     np.testing.assert_allclose(quat.twist_angle(q, a), 0.0, atol=1e-9)
 
 
+
+@pytest.mark.parametrize(
+    "a,b",
+    [
+        ([0.0, 0.0, 0.0], [1.0, 0.0, 0.0]),
+        ([1.0, 0.0, 0.0], [0.0, 0.0, 0.0]),
+        ([[1.0, 0.0, 0.0], [0.0, 0.0, 0.0]], [0.0, 1.0, 0.0]),
+    ],
+)
+def test_from_two_vectors_rejects_zero_vectors(a, b):
+    with pytest.raises(ValueError, match="must be non-zero"):
+        quat.from_two_vectors(a, b)
+
+
+@pytest.mark.parametrize(
+    "a,b",
+    [
+        ([1.0, 2.0], [1.0, 0.0, 0.0]),
+        ([1.0, 0.0, 0.0], [1.0, 2.0]),
+        ([1.0, 0.0, np.nan], [1.0, 0.0, 0.0]),
+        ([1.0, 0.0, 0.0], [1.0, np.inf, 0.0]),
+    ],
+)
+def test_from_two_vectors_rejects_invalid_vectors(a, b):
+    with pytest.raises(ValueError, match="shape|finite"):
+        quat.from_two_vectors(a, b)
+
+
 def test_from_two_vectors_parallel_and_antiparallel():
     np.testing.assert_allclose(quat.from_two_vectors([0, 0, 2], [0, 0, 1]), IDENTITY, atol=1e-12)
     for a in ([1.0, 0.0, 0.0], [0.0, 0.0, 1.0]):
