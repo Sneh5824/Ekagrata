@@ -23,6 +23,19 @@ def test_resample_nan_across_long_gap_and_missing_samples():
     assert np.isnan(xg[6, 0])  # sample itself NaN
 
 
+
+def test_resample_final_exact_sample_does_not_depend_on_previous_sample():
+    # The final grid point is exactly t[-1]. Its value must remain valid even when the
+    # preceding sample is NaN and the final interval exceeds max_gap_s.
+    t = np.array([0, 10, 100], dtype=np.int64)
+    x = np.array([1.0, np.nan, 9.0])
+    tg, xg = resample_uniform(t, x, fs_hz=1e8, max_gap_s=1e-8)
+    np.testing.assert_array_equal(tg, np.arange(0, 101, 10, dtype=np.int64))
+    assert xg[0] == 1.0
+    assert np.all(np.isnan(xg[1:-1]))
+    assert xg[-1] == 9.0
+
+
 def test_resample_rejects_non_increasing():
     with pytest.raises(ValueError, match="strictly increasing"):
         resample_uniform([0, 5, 5], [1, 2, 3], 100.0, 1.0)
