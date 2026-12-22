@@ -27,11 +27,16 @@ def resample_uniform(t_ns, x, fs_hz: float, max_gap_s: float) -> tuple[np.ndarra
     w = ((t_grid - t0) / (t1 - t0).astype(np.float64))[:, None]
     x0, x1 = cols[j], cols[j + 1]
     out = (1.0 - w) * x0 + w * x1
-    exact = (w[:, 0] == 0.0)[:, None]
-    out = np.where(exact, x0, out)  # grid point on a sample: needs only that sample
+    exact_left = (t_grid == t0)[:, None]
+    exact_right = (t_grid == t1)[:, None]
+    out = np.where(exact_left, x0, out)
+    out = np.where(exact_right, x1, out)
     gap_ok = ((t1 - t0) <= max_gap_s * 1e9)[:, None]
     bracket_ok = np.isfinite(x0) & np.isfinite(x1) & gap_ok
-    out = np.where(exact | bracket_ok, out, np.nan)
+    valid = (exact_left & np.isfinite(x0)) | (exact_right & np.isfinite(x1)) | (
+        ~exact_left & ~exact_right & bracket_ok
+    )
+    out = np.where(valid, out, np.nan)
     return t_grid, out.reshape((n_grid,) + x.shape[1:])
 
 
