@@ -568,3 +568,19 @@ shadow only: Empties at raw landmark positions; no `rig.json`, no joint rotation
 - RESOLVED 2026-09-30: keep the message field `source`; documented in SPEC M5-preview and M5.
 - 2026-09-30: camera placement for the side-by-side view (`matched_camera` distance/height/FOV) and the camera
   tilt are unmeasured; values in the configs are placeholders until you measure them.
+
+
+### M0 robustness follow-up — quaternion vector validation — 2026-12-22
+- Scope: defensive input validation in the existing quaternion utility; no architecture or dependency changes.
+- Files changed:
+  - `ekagrata/core/quat.py`: `from_two_vectors` now rejects malformed vector shapes, NaN/Inf values and zero (or near-zero) vectors with clear `ValueError` messages before normalisation. This prevents invalid input from silently producing NaN quaternions.
+  - `tests/test_quat.py`: added tests for zero vectors (including one invalid row in a batch), wrong vector dimensions and non-finite values.
+- Hardware: not required; this is deterministic mathematical input validation.
+- Tests: not run in this environment. CI is expected to run Ruff and pytest; no passing result is claimed here.
+- Ruff: not run locally.
+- Acceptance: review the new tests and confirm the CI workflow passes. Existing valid parallel, antiparallel and random-vector tests remain in place.
+- Known limitations: no runtime validation has been performed locally; behaviour is covered by the added test cases once CI executes them.
+- Suggested commit message:
+  ```
+  fix: validate vectors before quaternion alignment
+  ```
