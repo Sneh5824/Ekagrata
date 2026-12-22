@@ -585,4 +585,4 @@ shadow only: Empties at raw landmark positions; no `rig.json`, no joint rotation
   fix: validate vectors before quaternion alignment
   ```
 
-- CI follow-up: the first run exposed an existing M2 contract: missing camera landmarks are represented by NaNs and must propagate through quaternion construction. Updated validation to preserve NaN propagation while still rejecting infinities and finite zero vectors; added a regression test. Re-run CI before merging.
+- CI follow-up: the first run exposed an existing M2 contract: missing camera landmarks are represented by NaNs and must propagate through quaternion construction. Updated validation to preserve NaN propagation while still rejecting infinities and finite zero vectors; added a regression test. A stale parameterized test still expected NaN rejection, so that case was removed from the invalid-input set (NaN propagation is covered by its dedicated test). Re-run CI before merging.
