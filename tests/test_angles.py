@@ -1,6 +1,7 @@
 import numpy as np
 import pytest
 
+from ekagrata.analysis.derivatives import savgol_derivative
 from ekagrata.core import quat
 from ekagrata.kinematics.angles import (
     ANGLES,
@@ -212,3 +213,29 @@ def test_batched_frames():
     assert len(df) == 3
     np.testing.assert_allclose(df.shoulder_elev, [0, np.pi / 2, 0], atol=1e-9)
     np.testing.assert_allclose(df.elbow_flex, [0, 0, np.pi], atol=1e-9)
+
+
+
+def test_synthetic_camera_motion_to_angular_velocity():
+    # End-to-end M2 path: known moving shoulder pose -> synthetic landmarks -> camera
+    # joint angles -> Savitzky-Golay angular velocity.
+    fs = 100.0
+    t = np.arange(0.0, 4.0, 1.0 / fs)
+    frequency_hz = 0.5
+    amplitude_rad = 0.2
+    base_elev_rad = 1.0
+    omega = 2.0 * np.pi * frequency_hz
+    elev = base_elev_rad + amplitude_rad * np.sin(omega * t)
+    expected_velocity = amplitude_rad * omega * np.cos(omega * t)
+
+    q_t = quat.from_matrix(np.stack([EX, EZ, -EY], axis=-1))
+    frames = np.stack([
+        skeleton_from_frames(q_t, *arm_pose(q_t, 0.4, angle, 0.0, 1.1))
+        for angle in elev
+    ])
+    measured = joint_angles_from_camera(frames).shoulder_elev.to_numpy()
+    velocity = savgol_derivative(measured, fs, window=21, polyorder=3, deriv=1)
+
+    core = slice(20, -20)  # exclude SG edge region from the numerical accuracy check
+    np.testing.assert_allclose(measured, elev, atol=1e-8)
+    np.testing.assert_allclose(velocity[core], expected_velocity[core], atol=0.015)
